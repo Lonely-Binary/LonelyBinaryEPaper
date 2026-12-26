@@ -44,7 +44,7 @@ None of that applies here.
 | `LB_420_BW` | 4.2" black/white Lonely Binary panel, SSD1683, ESP32-S3 pins (CS 10, DC 2, RST 42, BUSY 41, SCK 12, MOSI 11); has partial refresh | 400 x 300, landscape | ~3.5 s / ~1 s |
 | `LB_420_BWR_1` | 4.2" black/white/RED Lonely Binary panel (MF420M006F6110), SSD1683, ESP32-S3 pins (CS 10, DC 2, RST 42, BUSY 41, SCK 12, MOSI 11); use LB_RED | 400 x 300, landscape | 16.9 s / none |
 | `LB_FLUXINK_420` | Lonely Binary FluxInk_420 board: the LB_420_BWR_1 panel on its own pins (CS 10, DC 13, RST 14, BUSY 39, SCK 12, MOSI 11); no setWiring() needed; use LB_RED | 400 x 300, landscape | 16.9 s / none |
-| `LB_420_BWRY` | 4.2" black/white/RED/YELLOW Lonely Binary panel, UC81xx, ESP32-S3 pins (CS 10, DC 2, RST 42, BUSY 41, SCK 12, MOSI 11); use LB_RED and LB_YELLOW | 400 x 300, landscape | 23.5 s / none |
+| `LB_420_BWRY` | 4.2" black/white/RED/YELLOW Lonely Binary panel, UC81xx, ESP32-S3 pins (CS 10, DC 2, RST 42, BUSY 41, SCK 12, MOSI 11); use LB_RED and LB_YELLOW; also drives HS-E4.2LE-V4.0-C (V2.1 does not work) | 400 x 300, landscape | 23.5 s / none |
 | `LB_583_BWR` | 5.83" black/white/RED Lonely Binary panel, UC8179, ESP32-S3 pins (CS 10, DC 2, RST 42, BUSY 41, SCK 12, MOSI 11); use LB_RED | 648 x 480, landscape | 12.3 s / none |
 | `LB_583_BWR_1` | 5.83" black/white/RED, the SECOND 5.83" model (not LB_583_BWR: different panel), UC8179, ESP32-S3 pins; use LB_RED | 648 x 480, landscape | 20.1 s / none |
 | `LB_583_BWY` | 5.83" black/white/YELLOW, same panel as LB_583_BWR_1, ESP32-S3 pins; use LB_YELLOW | 648 x 480, landscape | 17.1 s / none |
