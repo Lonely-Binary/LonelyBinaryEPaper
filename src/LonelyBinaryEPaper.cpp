@@ -118,6 +118,7 @@ void LB_EPaper::printInfo(Print &out) const {
              : _panel->driver == LB_EPD_JD79653A ? "JD79653A"
              : _panel->driver == LB_EPD_UC81XX_Y || _panel->driver == LB_EPD_UC81XX_RY ? "UC81xx"
              : _panel->driver == LB_EPD_SSD1682 ? "SSD1682"
+             : _panel->driver == LB_EPD_SSD1683 ? "SSD1683"
              : _panel->driver == LB_EPD_SSD1677 ? "SSD1677" : "SSD1680",
              _panel->inks >= 4 ? "black / white / red / yellow"
              : _panel->inks >= 3 ? (_panel->yellow ? "black / white / yellow" : "black / white / red") : "black / white");
