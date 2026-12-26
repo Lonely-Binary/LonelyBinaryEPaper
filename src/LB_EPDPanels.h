@@ -20,6 +20,7 @@ enum LB_EPDDriver : uint8_t {
   LB_EPD_JD79653A,  // FitiPower JD79653A (1.54" 200 x 200, black and white)
   LB_EPD_UC81XX_Y,  // UC81xx-family black / white / yellow (4.37" 176 x 480): BUSY LOW = busy, no init registers
   LB_EPD_UC81XX_RY, // UC81xx-family four-ink black / white / red / yellow, 2 bits a pixel (4.2" 400 x 300): BUSY LOW = busy
+  LB_EPD_SSD1683,   // Solomon SSD1683 (4.2" 400 x 300), black and white or with red: the SSD1680 command set, BUSY high = busy
 };
 
 /* The pins. A board with the panel built in carries its own; a bare panel on
@@ -71,6 +72,10 @@ static const LB_EPDWiring LB_WIRING_LILYGO_T5 = {5, 17, 16, 4, 18, 23, LB_EPD_SP
 /* Lonely Binary's own panels on an ESP32-S3 (FSPI): CS 10, DC 2, RST 42,
  * BUSY 41, SCK 12, MOSI 11. */
 static const LB_EPDWiring LB_WIRING_LB_S3 = {10, 2, 42, 41, 12, 11, LB_EPD_SPI_HOST};
+
+/* Lonely Binary FluxInk_420, the 4.2" board with the panel built in
+ * (ESP32-S3, FSPI): CS 10, DC 13, RST 14, BUSY 39, SCK 12, MOSI 11. */
+static const LB_EPDWiring LB_WIRING_FLUXINK_420 = {10, 13, 14, 39, 12, 11, LB_EPD_SPI_HOST};
 
 static const LB_EPDPanelDef LB_EPD_PANELS[] = {
   /* DEPG0213BN (DKE), SSD1680, 122 x 250. Measured on a T5 (2026-09-24),
@@ -229,6 +234,29 @@ static const LB_EPDPanelDef LB_EPD_PANELS[] = {
    * ESP32-S3. See docs/LB_583_BWR_1.md. */
   {"lb_583_bwy", "LB 5.83 inch BWY", LB_EPD_UC8179, 648, 480, 0,
    false, 15810, 0, 3, true, &LB_WIRING_LB_S3, 16, true},
+
+  /* !! UNVERIFIED - timings are estimates until measured on the panel !!
+   *
+   * LB_420_BW - 4.2" black and white, 400 x 300 (label MF420M005F5915; the
+   * glass GoodDisplay sells as GDEY042T81). SSD1683: the SSD1680 command set
+   * with a 400-source, 300-gate RAM, so it runs the SSD1680 cycles above
+   * unchanged - window, full refresh (0x24 and 0x26, 0x22 0xF7) and the
+   * OTP partial waveform (0x24 only, 0x22 0xFF). Landscape at rotation 0. */
+  {"lb_420_bw", "LB 4.2 inch BW", LB_EPD_SSD1683, 400, 300, 0,
+   false, 3500, 1000, 2, false, &LB_WIRING_LB_S3},
+
+  /* FluxInk_420 - LB_420_BWR_1 (below) on Lonely Binary's FluxInk_420 board,
+   * with the board's own pins (LB_WIRING_FLUXINK_420). */
+  {"fluxink_420", "Lonely Binary FluxInk_420", LB_EPD_SSD1683, 400, 300, 0,
+   false, 16935, 0, 3, false, &LB_WIRING_FLUXINK_420},
+
+  /* LB_420_BWR_1 - 4.2" black / white / red, 400 x 300, SSD1683 (label
+   * MF420M006F6110). Not LB_420_BWR, which is a UC8176 panel. The colour cycle
+   * of LB_213_BWR with 0x21 left at 0x00 0x00. No partial refresh. The
+   * waveform follows the temperature: 16.9 s in a warm room, up to about 25 s
+   * in a cold one. See docs/LB_420_BWR_1.md. */
+  {"lb_420_bwr_1", "LB 4.2 inch BWR (2nd model)", LB_EPD_SSD1683, 400, 300, 0,
+   false, 16935, 0, 3, false, &LB_WIRING_LB_S3},
 };
 
 // ── Boards with a panel built in ─────────────────────────────
@@ -258,3 +286,8 @@ static const LB_EPDPanelDef LB_EPD_PANELS[] = {
 #define LB_583_BWR (&LB_EPD_PANELS[14])     // 5.83" 648x480, black/white/red (UC8179)
 #define LB_583_BWR_1 (&LB_EPD_PANELS[15])   // 5.83" 648x480, black/white/red, 2nd model (UC8179, offset + warm-up)
 #define LB_583_BWY (&LB_EPD_PANELS[16])     // 5.83" 648x480, black/white/yellow (same panel as LB_583_BWR_1)
+#define LB_420_BW  (&LB_EPD_PANELS[17])     // 4.2" 400x300, black/white (SSD1683), partial refresh
+#define LB_420_BWR_1 (&LB_EPD_PANELS[19])   // 4.2" 400x300, black/white/red, 2nd model (SSD1683)
+
+// ── Lonely Binary boards with a panel built in ───────────────
+#define LB_FLUXINK_420 (&LB_EPD_PANELS[18]) // FluxInk_420: LB_420_BWR_1 on the board's own pins

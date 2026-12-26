@@ -263,7 +263,7 @@ long LB_EPD::refreshSSD1680Colour(const uint8_t *bw, const uint8_t *red, uint32_
   setWindow(stride);
   cmd(SSD1680_BORDER);
   dat(0x05);
-  if (_panel->driver == LB_EPD_SSD1680) {  // SSD1682 (152-gate panels) is left at its default
+  if (_panel->driver == LB_EPD_SSD1680) {  // SSD1682 and SSD1683 are left at their default (0x00 0x00)
     cmd(0x21);
     dat(0x00);
     dat(0x80);
@@ -365,7 +365,7 @@ long LB_EPD::refreshColour(const uint8_t *bw, const uint8_t *red, uint32_t strid
   if (_panel->driver == LB_EPD_UC8176) return refreshUC8176Colour(bw, red, stride);
   if (_panel->driver == LB_EPD_UC81XX_Y) return refreshUC81xxY(bw, red, stride);
   if (_panel->driver == LB_EPD_UC81XX_RY) return refreshUC81xxRY(bw, red, stride);
-  if (_panel->driver == LB_EPD_SSD1680 || _panel->driver == LB_EPD_SSD1682) return refreshSSD1680Colour(bw, red, stride);
+  if (_panel->driver == LB_EPD_SSD1680 || _panel->driver == LB_EPD_SSD1682 || _panel->driver == LB_EPD_SSD1683) return refreshSSD1680Colour(bw, red, stride);
   const uint32_t timeout = (uint32_t)_panel->fullMs * 4;
 
   initSSD1677();
