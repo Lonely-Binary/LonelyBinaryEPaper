@@ -97,6 +97,7 @@ bool LB_EPaper::begin() {
   }
 
   _epd = new LB_EPD(_panel, _wiring);
+  _epd->setWaveformTemperature(_waveTemp);
   // 4 MHz: what the QC rig ran every panel at. An e-paper frame is a few KB
   // and the refresh takes seconds, so a faster clock buys nothing visible.
   if (!_epd->begin(4000000)) {
@@ -136,4 +137,9 @@ void LB_EPaper::printInfo(Print &out) const {
     out.printf("Last flush : %ld ms, %s\n", _lastMs,
                _lastMs == 0 ? "none yet" : _lastWasPartial ? "partial" : "full");
   out.println(F("------------------------------"));
+}
+
+void LB_EPaper::setWaveformTemperature(int8_t celsius) {
+  _waveTemp = celsius;
+  if (_epd) _epd->setWaveformTemperature(celsius);
 }

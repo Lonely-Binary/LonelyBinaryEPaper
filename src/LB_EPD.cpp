@@ -273,10 +273,23 @@ long LB_EPD::refreshSSD1680Colour(const uint8_t *bw, const uint8_t *red, uint32_
   setWindow(stride);
   sendFrame(SSD1680_RAM_PREV, red, stride);
 
+  // The controller picks its waveform by temperature: the colder, the longer
+  // and stronger. A panel whose inks come out weak with the waveform of the
+  // real temperature gets the one of a lower temperature instead: write that
+  // temperature (0x1A, 12 bits, 1/16 C) and refresh without reading the
+  // sensor (0xD7 = 0xF7 without "load temperature"). Measured on a
+  // FluxGrid EPaper 213 at 21 C: sensor 17.1 s, 30 C 13.0 s, 18 C 20.6 s, 12 C 24.7 s,
+  // 6 C 38.4 s - and only the last gave full black and clean red.
+  if (_waveTemp) {
+    const int16_t v = _waveTemp * 16;
+    cmd(0x1A);
+    dat((v >> 4) & 0xFF);
+    dat((v << 4) & 0xF0);
+  }
   cmd(SSD1680_UPDATE_CTRL2);
-  dat(0xF7);
+  dat(_waveTemp ? 0xD7 : 0xF7);
   cmd(SSD1680_ACTIVATE);
-  const long ms = waitBusy(timeout);
+  const long ms = waitBusy(_waveTemp ? max<uint32_t>(timeout, 120000) : timeout);
 
   cmd(SSD1680_DEEP_SLEEP);
   dat(0x01);

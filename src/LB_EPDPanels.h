@@ -52,6 +52,9 @@ struct LB_EPDPanelDef {
   bool          warmup;       // power on once with the controller's defaults
                               // before the real init: some panels' boosters will
                               // not start cold with the full power settings
+  int8_t        waveformTemp; // three-colour SSD168x: refresh with the waveform of
+                              // this temperature, in C; 0 = of the measured one.
+                              // A lower temperature is a longer, stronger waveform.
 };
 
 /* LilyGO T5 2.13" (SKU H239, T5 V2.3.1 / V2.4). Pins as LilyGO's own examples
@@ -73,9 +76,11 @@ static const LB_EPDWiring LB_WIRING_LILYGO_T5 = {5, 17, 16, 4, 18, 23, LB_EPD_SP
  * BUSY 41, SCK 12, MOSI 11. */
 static const LB_EPDWiring LB_WIRING_LB_S3 = {10, 2, 42, 41, 12, 11, LB_EPD_SPI_HOST};
 
-/* Lonely Binary FluxInk_420, the 4.2" board with the panel built in
- * (ESP32-S3, FSPI): CS 10, DC 13, RST 14, BUSY 39, SCK 12, MOSI 11. */
-static const LB_EPDWiring LB_WIRING_FLUXINK_420 = {10, 13, 14, 39, 12, 11, LB_EPD_SPI_HOST};
+/* Lonely Binary FluxGrid EPaper boards, with the panel built in (ESP32-S3,
+ * FSPI): CS 10, DC 13, RST 14, BUSY 39, SCK 12, MOSI 11. Every size uses
+ * these pins. The boards were called FluxInk before. */
+static const LB_EPDWiring LB_WIRING_FLUXGRID_EPAPER = {10, 13, 14, 39, 12, 11, LB_EPD_SPI_HOST};
+#define LB_WIRING_FLUXINK_420 LB_WIRING_FLUXGRID_EPAPER   // the old name
 
 static const LB_EPDPanelDef LB_EPD_PANELS[] = {
   /* DEPG0213BN (DKE), SSD1680, 122 x 250. Measured on a T5 (2026-09-24),
@@ -245,10 +250,10 @@ static const LB_EPDPanelDef LB_EPD_PANELS[] = {
   {"lb_420_bw", "LB 4.2 inch BW", LB_EPD_SSD1683, 400, 300, 0,
    false, 3500, 1000, 2, false, &LB_WIRING_LB_S3},
 
-  /* FluxInk_420 - LB_420_BWR_1 (below) on Lonely Binary's FluxInk_420 board,
-   * with the board's own pins (LB_WIRING_FLUXINK_420). */
-  {"fluxink_420", "Lonely Binary FluxInk_420", LB_EPD_SSD1683, 400, 300, 0,
-   false, 16935, 0, 3, false, &LB_WIRING_FLUXINK_420},
+  /* FluxGrid EPaper 420 (was FluxInk_420) - LB_420_BWR_1 (below) on the
+   * board, with the board's own pins (LB_WIRING_FLUXGRID_EPAPER). */
+  {"fluxgrid_epaper_420", "Lonely Binary FluxGrid EPaper 420", LB_EPD_SSD1683, 400, 300, 0,
+   false, 16935, 0, 3, false, &LB_WIRING_FLUXGRID_EPAPER},
 
   /* LB_420_BWR_1 - 4.2" black / white / red, 400 x 300, SSD1683 (label
    * MF420M006F6110). Not LB_420_BWR, which is a UC8176 panel. The colour cycle
@@ -257,6 +262,16 @@ static const LB_EPDPanelDef LB_EPD_PANELS[] = {
    * in a cold one. See docs/LB_420_BWR_1.md. */
   {"lb_420_bwr_1", "LB 4.2 inch BWR (2nd model)", LB_EPD_SSD1683, 400, 300, 0,
    false, 16935, 0, 3, false, &LB_WIRING_LB_S3},
+
+  /* FluxGrid EPaper 213 - LB_213_BWR (above) on the board, with the board's
+   * own pins (LB_WIRING_FLUXGRID_EPAPER). Rotation 1: landscape,
+   * the ribbon cable on the right and the wheel on the left.
+   * On this board the waveform of the real temperature (17.1 s at 21 C) left
+   * black grey, white pinkish and thin red mixed with black; the 6 C waveform
+   * is clean (compared by eye, 2026-12-27), so that is the default: 38.4 s a
+   * refresh. setWaveformTemperature() trades it back for speed. */
+  {"fluxgrid_epaper_213", "Lonely Binary FluxGrid EPaper 213", LB_EPD_SSD1680, 122, 250, 1,
+   false, 38368, 0, 3, false, &LB_WIRING_FLUXGRID_EPAPER, 0, false, 6},
 };
 
 // ── Boards with a panel built in ─────────────────────────────
@@ -290,4 +305,6 @@ static const LB_EPDPanelDef LB_EPD_PANELS[] = {
 #define LB_420_BWR_1 (&LB_EPD_PANELS[19])   // 4.2" 400x300, black/white/red, 2nd model (SSD1683)
 
 // ── Lonely Binary boards with a panel built in ───────────────
-#define LB_FLUXINK_420 (&LB_EPD_PANELS[18]) // FluxInk_420: LB_420_BWR_1 on the board's own pins
+#define LB_FLUXGRID_EPAPER_420 (&LB_EPD_PANELS[18]) // FluxGrid EPaper 420: LB_420_BWR_1 on the board's own pins
+#define LB_FLUXGRID_EPAPER_213 (&LB_EPD_PANELS[20]) // FluxGrid EPaper 213: LB_213_BWR on the board's own pins
+#define LB_FLUXINK_420 LB_FLUXGRID_EPAPER_420       // the 420's name when the board was called FluxInk_420

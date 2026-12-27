@@ -2,10 +2,10 @@
 
 ```cpp
 LB_EPaper display(LB_420_BWR_1);     // the bare panel, on the library's ESP32-S3 pins
-LB_EPaper display(LB_FLUXINK_420);   // the same panel on the FluxInk_420 board
+LB_EPaper display(LB_FLUXGRID_EPAPER_420);   // the same panel on the FluxGrid EPaper 420 board
 ```
 
-It is the panel of the Lonely Binary FluxInk_420 board. `LB_420_BWR` is a
+It is the panel of the Lonely Binary FluxGrid EPaper 420 board (called FluxInk_420 before; `LB_FLUXINK_420` still works). `LB_420_BWR` is a
 different 4.2" three-colour panel with another controller (UC8176): the two are
 not interchangeable.
 
@@ -32,7 +32,7 @@ window set to 50 bytes × 300 rows, border 0x3C 0x05, black/white to 0x24
 | | CS | DC | RST | BUSY | SCK | MOSI |
 |---|---|---|---|---|---|---|
 | `LB_420_BWR_1` (ESP32-S3 default) | 10 | 2 | 42 | 41 | 12 | 11 |
-| `LB_FLUXINK_420` | 10 | 13 | 14 | 39 | 12 | 11 |
+| `LB_FLUXGRID_EPAPER_420` | 10 | 13 | 14 | 39 | 12 | 11 |
 
 Other pins: `setWiring()`.
 
