@@ -83,11 +83,13 @@ private:
   static constexpr lb_color_t kInks4[4] = {LB_BLACK, LB_WHITE, LB_RED, LB_YELLOW};
 };
 
+#define LB_EPD_TEMP_SENSOR 0   // setWaveformTemperature(): use the panel's own sensor
+
 class LB_EPaper : private LB_EPDPanel, public LB_Canvas {
  public:
   explicit LB_EPaper(const LB_EPDPanelDef *panel)
       : LB_EPDPanel(), LB_Canvas(*static_cast<LB_EPDPanel *>(this)), _panel(panel),
-        _wiring(*panel->wiring) {}
+        _wiring(*panel->wiring), _waveTemp(panel->waveformTemp) {}
   ~LB_EPaper();
 
   using LB_Canvas::flush;
@@ -101,6 +103,14 @@ class LB_EPaper : private LB_EPDPanel, public LB_Canvas {
   /* Your own pins, before begin(). Start from the panel's: */
   //   LB_EPDWiring pins = *LB_LILYGO_T5_213->wiring;  pins.busy = 19;
   void setWiring(const LB_EPDWiring &wiring);
+
+  /* Three-colour SSD168x panels (2.13", 2.66", 4.2" SSD1683, FluxGrid EPaper): the
+   * controller picks its refresh waveform by temperature - the colder, the
+   * longer and stronger. This refreshes with the waveform of `celsius`
+   * instead of the measured temperature: lower for deeper black and cleaner
+   * red at the cost of time, higher for speed. LB_EPD_TEMP_SENSOR = measure
+   * it. Before or after begin(); other panels ignore it. */
+  void setWaveformTemperature(int8_t celsius);
 
   /* Allocate the framebuffer (width x height / 8 bytes: 4 KB for a 2.13";
    * twice that on a three-ink panel: 2 x 58 KB for the 7.5"),
@@ -121,6 +131,7 @@ class LB_EPaper : private LB_EPDPanel, public LB_Canvas {
   const LB_EPDPanelDef *_panel;
   LB_EPDWiring _wiring;
   bool _customWiring = false;
+  int8_t _waveTemp;
 };
 
 #endif  // LONELY_BINARY_EPAPER_H

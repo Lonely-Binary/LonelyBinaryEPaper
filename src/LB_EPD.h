@@ -21,7 +21,7 @@ class LB_EPD
 {
 public:
   LB_EPD(const LB_EPDPanelDef *panel, const LB_EPDWiring &wiring)
-      : _panel(panel), _w(wiring) {}
+      : _panel(panel), _w(wiring), _waveTemp(panel->waveformTemp) {}
   ~LB_EPD();
 
   bool begin(int32_t spiHz);
@@ -43,6 +43,10 @@ public:
 
   bool partialReady() const { return _partialReady; }
 
+  /* Three-colour SSD168x panels: refresh with the waveform of this
+   * temperature (in C) instead of the measured one. 0 = measure it. */
+  void setWaveformTemperature(int8_t celsius) { _waveTemp = celsius; }
+
   /* The panel sleeps after every refresh anyway; this only means the next
    * update has to be a full one. */
   void sleep();
@@ -53,6 +57,7 @@ private:
   int32_t _hz = 4000000;
   class SPIClass *_spi = nullptr;
   bool _partialReady = false;
+  int8_t _waveTemp = 0;
 
   void cmd(uint8_t c);
   void dat(uint8_t d);

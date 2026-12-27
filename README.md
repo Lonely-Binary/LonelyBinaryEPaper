@@ -43,7 +43,8 @@ Lonely Binary's own panels, smallest first.
 
 | Constant | Board | Resolution | Controller | Full / partial refresh |
 |---|---|---|---|---|
-| `LB_FLUXINK_420` | FluxInk_420 (ESP32-S3), the `LB_420_BWR_1` panel on the board's own pins (CS 10, DC 13, RST 14, BUSY 39, SCK 12, MOSI 11) — [specification](docs/LB_420_BWR_1.md) | 400 × 300 | SSD1683 | 16.9 s / — |
+| `LB_FLUXGRID_EPAPER_420` | FluxGrid EPaper 420 (ESP32-S3; `LB_FLUXINK_420`, its old name, still works), the `LB_420_BWR_1` panel on the board's own pins (CS 10, DC 13, RST 14, BUSY 39, SCK 12, MOSI 11) — [specification](docs/LB_420_BWR_1.md) | 400 × 300 | SSD1683 | 16.9 s / — |
+| `LB_FLUXGRID_EPAPER_213` | FluxGrid EPaper 213 (ESP32-S3), the `LB_213_BWR` panel on the same pins, refreshed with the 6 °C waveform for full black and clean red (`setWaveformTemperature()` changes it) — [specification](docs/LB_213_BWR.md) | 250 × 122 | SSD1680 | 38 s / — |
 
 Three-ink panels take `LB_RED` (or `LB_YELLOW` on a yellow panel) like any other colour: `display.setTextColor(LB_RED)`. The four-ink `LB_420_BWRY` takes both `LB_RED` and `LB_YELLOW`.
 
